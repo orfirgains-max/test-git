@@ -1,11 +1,53 @@
+
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Analising Seryus - Mobile</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #121212; color: white; padding: 20px; text-align: center; }
+        .btn { background-color: #007bff; color: white; padding: 15px 20px; border: none; border-radius: 8px; font-size: 16px; width: 100%; margin-top: 20px; }
+        #resultat { margin-top: 20px; text-align: left; background: #1e1e1e; padding: 15px; border-radius: 8px; display: none; }
+        .loader { display: none; margin-top: 20px; }
+    </style>
 </head>
 <body>
-    <h1> Hello world!</h1>
+
+    <h2>📊 Analising Seryus</h2>
+    <p>Upload la capture d'écran de la mi-temps</p>
+
+    <input type="file" id="imageInput" accept="image/*" style="width: 100%; margin-top: 20px;">
+    
+    <button class="btn" onclick="envoyerAnalyse()">Générer le Pronostic</button>
+
+    <p class="loader" id="loading">Seryus analyse les datas... ⏳</p>
+    
+    <div id="resultat"></div>
+
+    <script>
+        async function envoyerAnalyse() {
+            const input = document.getElementById('imageInput');
+            if(input.files.length === 0) { alert("Ajoute une image d'abord !"); return; }
+
+            const formData = new FormData();
+            formData.append("image", input.files[0]);
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultat').style.display = 'none';
+
+            try {
+                const response = await fetch('/analyser', { method: 'POST', body: formData });
+                const data = await response.json();
+                
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('resultat').style.display = 'block';
+                document.getElementById('resultat').innerHTML = data.analyse.replace(/\n/g, "<br>");
+            } catch (error) {
+                alert("Erreur lors de l'analyse.");
+            }
+        }
+    </script>
 </body>
-</html>nit
+</html>
